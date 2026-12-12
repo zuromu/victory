@@ -28,9 +28,18 @@ export const getBarPosition = (props, datum) => {
       ? new Date(defaultMin)
       : defaultMin;
   };
-  const _y0 = datum._y0 !== undefined ? datum._y0 : getDefaultMin("y");
-  const _x0 = datum._x0 !== undefined ? datum._x0 : getDefaultMin("x");
-  return Helpers.scalePoint(props, Object.assign({}, datum, { _y0, _x0 }));
+  // Animated data can carry `null` for coordinates that fall outside the
+  // domain (`Data.formatDataFromDomain`). Scaling a null value yields
+  // `undefined`, which ends up in the SVG path (`M 364, undefined`), so treat
+  // null like a missing value and fall back to the domain baseline.
+  const _y = datum._y ?? getDefaultMin("y");
+  const _y0 = datum._y0 ?? getDefaultMin("y");
+  const _x = datum._x ?? getDefaultMin("x");
+  const _x0 = datum._x0 ?? getDefaultMin("x");
+  return Helpers.scalePoint(
+    props,
+    Object.assign({}, datum, { _y, _y0, _x, _x0 }),
+  );
 };
 
 const getCalculatedValues = (props) => {
