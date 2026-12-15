@@ -28,9 +28,18 @@ export const getBarPosition = (props, datum) => {
       ? new Date(defaultMin)
       : defaultMin;
   };
-  const _y0 = datum._y0 !== undefined ? datum._y0 : getDefaultMin("y");
-  const _x0 = datum._x0 !== undefined ? datum._x0 : getDefaultMin("x");
-  return Helpers.scalePoint(props, Object.assign({}, datum, { _y0, _x0 }));
+  // formatDataFromDomain nulls the coordinates of a point outside the domain,
+  // and the exit transition still renders it, so null counts as missing here.
+  const _y0 = datum._y0 ?? getDefaultMin("y");
+  const _x0 = datum._x0 ?? getDefaultMin("x");
+  const _y = datum._y ?? _y0;
+  const _y1 = datum._y1 ?? _y;
+  const _x = datum._x ?? _x0;
+  const _x1 = datum._x1 ?? _x;
+  return Helpers.scalePoint(
+    props,
+    Object.assign({}, datum, { _x, _x0, _x1, _y, _y0, _y1 }),
+  );
 };
 
 const getCalculatedValues = (props) => {
